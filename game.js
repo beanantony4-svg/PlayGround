@@ -32,6 +32,7 @@ function addTree(x,z,apple=false,scale=1){
   }
   decor.push({x,z,r:1.05*scale,kind:'tree'});return g;
 }
+function addChoppableTree(x,z,scale=1){const g=addTree(x,z,false,scale);resources.push({type:'tree',x,z,available:true,group:g});return g}
 function addBush(x,z){
   const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
   const bush=mesh(new THREE.IcosahedronGeometry(.66,1),mat('#536d3a'),g);bush.position.y=.48;bush.scale.set(1.2,.8,.9);
@@ -79,7 +80,7 @@ for(let i=0;i<78;i++){
   const a=rand()*Math.PI*2,r=12+rand()*68,x=Math.cos(a)*r,z=Math.sin(a)*r;
   if(Math.abs(x)>83||Math.abs(z)>83)continue;
   if(pondPoints.some(([px,pz])=>Math.hypot(x-px,z-pz)<8.7)||campPoints.some(([cx,cz])=>Math.hypot(x-cx,z-cz)<7))continue;
-  if(i%4===0)addAppleTree(x,z);else addTree(x,z,false,.72+rand()*.65);
+  if(i%4===0)addAppleTree(x,z);else {const scale=.72+rand()*.65;addChoppableTree(x,z,scale)}
 }
 for(let i=0;i<31;i++){
   const a=rand()*Math.PI*2,r=10+rand()*57,x=Math.cos(a)*r,z=Math.sin(a)*r;
@@ -102,9 +103,9 @@ const legs=[];for(const x of [-.16,.16]){const leg=mesh(new THREE.CapsuleGeometr
 const arms=[];for(const x of [-.48,.48]){const arm=mesh(new THREE.CapsuleGeometry(.12,.42,3,6),shirt,player);arm.position.set(x,1.13,0);arms.push(arm)}
 player.position.set(0,0,-29);player.rotation.y=0;
 
-const state={health:100,hunger:100,thirst:100,berries:0,apples:0,day:1,time:0,survivedNights:0,ended:false,paused:false,walk:0,toastTimer:0};
+const state={health:100,hunger:100,thirst:100,berries:0,apples:0,logs:0,day:1,time:0,survivedNights:0,ended:false,paused:false,walk:0,toastTimer:0};
 const dayLength=78,nightStart=.55,nightEnd=.90;
-const ui={health:document.querySelector('#health-value'),hunger:document.querySelector('#hunger-value'),thirst:document.querySelector('#thirst-value'),healthBar:document.querySelector('#health-meter'),hungerBar:document.querySelector('#hunger-meter'),thirstBar:document.querySelector('#thirst-meter'),day:document.querySelector('#day-label'),time:document.querySelector('#time-label'),progress:document.querySelector('#day-progress'),objective:document.querySelector('#objective-copy'),berries:document.querySelector('#berry-count'),apples:document.querySelector('#apple-count'),pack:document.querySelector('#pack-capacity'),prompt:document.querySelector('#interact-prompt'),promptCopy:document.querySelector('#prompt-copy'),toast:document.querySelector('#toast'),location:document.querySelector('#location-label'),nights:document.querySelector('#nights-left'),sun:document.querySelector('#weather-icon'),map:document.querySelector('#minimap'),loading:document.querySelector('#loading-cover')};
+const ui={health:document.querySelector('#health-value'),hunger:document.querySelector('#hunger-value'),thirst:document.querySelector('#thirst-value'),healthBar:document.querySelector('#health-meter'),hungerBar:document.querySelector('#hunger-meter'),thirstBar:document.querySelector('#thirst-meter'),day:document.querySelector('#day-label'),time:document.querySelector('#time-label'),progress:document.querySelector('#day-progress'),objective:document.querySelector('#objective-copy'),berries:document.querySelector('#berry-count'),apples:document.querySelector('#apple-count'),logs:document.querySelector('#log-count'),pack:document.querySelector('#pack-capacity'),prompt:document.querySelector('#interact-prompt'),promptCopy:document.querySelector('#prompt-copy'),toast:document.querySelector('#toast'),location:document.querySelector('#location-label'),nights:document.querySelector('#nights-left'),sun:document.querySelector('#weather-icon'),map:document.querySelector('#minimap'),loading:document.querySelector('#loading-cover')};
 let nearest=null,nearestDist=Infinity;
 function toast(text){ui.toast.textContent=text;ui.toast.classList.add('show');state.toastTimer=2.4}
 function showEnd(win){state.ended=true;document.querySelector('#end-screen').hidden=false;document.querySelector('#end-icon').textContent=win?'✦':'✕';document.querySelector('#end-eyebrow').textContent=win?'EXPEDITION COMPLETE':'FIELD REPORT';document.querySelector('#end-title').textContent=win?'The wild is yours.':'Rescue team dispatched';document.querySelector('#end-copy').textContent=win?'Three sunrises, five camps and one remarkable journey. You made it through Wildhaven.':'You ran out of strength in the reserve. The rangers are bringing you back to base.'}
@@ -117,11 +118,11 @@ function nearestInteraction(){let best=null,d=Infinity;for(const r of resources)
  for(const p of ponds){const n=Math.hypot(player.position.x-p.x,player.position.z-p.z);if(n<d){best={kind:'pond',ref:p,x:p.x,z:p.z};d=n}}
  for(const c of camps){const n=Math.hypot(player.position.x-c.x,player.position.z-c.z);if(n<d){best={kind:'camp',ref:c,x:c.x,z:c.z};d=n}}
  nearest=best;nearestDist=d;
- let copy='Explore the reserve';if(best&&d<4.2){if(best.kind==='berry')copy='Pick wild berries';else if(best.kind==='apple')copy='Gather red apples';else if(best.kind==='pond')copy='Drink fresh water';else copy=isNight()?'Rest until sunrise':'Base camp · shelter';ui.prompt.classList.add('visible');ui.promptCopy.textContent=copy}else ui.prompt.classList.remove('visible');
+ let copy='Explore the reserve';if(best&&d<4.2){if(best.kind==='berry')copy='Pick wild berries';else if(best.kind==='apple')copy='Gather red apples';else if(best.kind==='tree')copy='Chop tree · 2 logs';else if(best.kind==='pond')copy='Drink fresh water';else copy=isNight()?'Rest until sunrise':'Base camp · shelter';ui.prompt.classList.add('visible');ui.promptCopy.textContent=copy}else ui.prompt.classList.remove('visible');
 }
 function interact(){if(state.ended||state.paused)return;if(!nearest||nearestDist>4.2){toast('Nothing close by to use.');return}const target=nearest;
  if(target.kind==='berry'||target.kind==='apple'){
-   if(state.berries+state.apples>=8){toast('Your field pack is full. Eat something first.');return}
+   if(state.berries+state.apples+state.logs>=8){toast('Your field pack is full. Eat something first.');return}
    target.ref.available=false;target.ref.group.visible=false;
    if(target.kind==='berry'){state.berries++;toast('Wild berries gathered · +1')}else{state.apples++;toast('Red apple gathered · +1')}
  }else if(target.kind==='pond'){setVital('thirst',state.thirst+48);toast('Cool water from the pond · hydration restored')}
@@ -171,7 +172,7 @@ function update(dt){if(state.ended)return;elapsed+=dt;if(state.toastTimer>0){sta
  camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+9.2,player.position.z+13.2),1-Math.pow(.001,dt));camera.lookAt(player.position.x,player.position.y+1.05,player.position.z);
  ponds.forEach((p,i)=>{p.water.material.color.set(night?'#397a88':'#69b8b2');p.glint.material.opacity=.13+.08*Math.sin(elapsed*1.5+i)});
  nearestInteraction();
- if(frame++%8===0){const pct=n=>Math.round(state[n]);ui.health.textContent=pct('health')+'%';ui.hunger.textContent=pct('hunger')+'%';ui.thirst.textContent=pct('thirst')+'%';ui.healthBar.style.width=state.health+'%';ui.hungerBar.style.width=state.hunger+'%';ui.thirstBar.style.width=state.thirst+'%';ui.berries.textContent=state.berries;ui.apples.textContent=state.apples;ui.pack.textContent=`${state.berries+state.apples} / 8`;ui.day.textContent=`DAY ${state.day}`;ui.time.textContent=`${night?'NIGHT':'DAYLIGHT'} · ${getClock()}`;ui.progress.style.width=(state.time*100)+'%';ui.nights.textContent=Math.max(0,3-state.survivedNights);ui.sun.textContent=night?'☾':'☀';ui.objective.textContent=night?(safeCamp?'Rest safely until dawn.':'Find a tent before the cold sets in.'):'Forage, drink and reach camp before dusk.';
+ if(frame++%8===0){const pct=n=>Math.round(state[n]);ui.health.textContent=pct('health')+'%';ui.hunger.textContent=pct('hunger')+'%';ui.thirst.textContent=pct('thirst')+'%';ui.healthBar.style.width=state.health+'%';ui.hungerBar.style.width=state.hunger+'%';ui.thirstBar.style.width=state.thirst+'%';ui.berries.textContent=state.berries;ui.apples.textContent=state.apples;ui.logs.textContent=state.logs;ui.pack.textContent=`${state.berries+state.apples+state.logs} / 8`;ui.day.textContent=`DAY ${state.day}`;ui.time.textContent=`${night?'NIGHT':'DAYLIGHT'} · ${getClock()}`;ui.progress.style.width=(state.time*100)+'%';ui.nights.textContent=Math.max(0,3-state.survivedNights);ui.sun.textContent=night?'☾':'☀';ui.objective.textContent=night?(safeCamp?'Rest safely until dawn.':'Find a tent before the cold sets in.'):'Forage, drink and reach camp before dusk.';
   const campNear=camps.find(c=>Math.hypot(player.position.x-c.x,player.position.z-c.z)<5.5);ui.location.textContent=campNear?`BASE CAMP ${String(campNear.index+1).padStart(2,'0')}`:ponds.some(p=>Math.hypot(player.position.x-p.x,player.position.z-p.z)<7)?'FRESHWATER POND':night?'WILD · AFTER DARK':'OPEN SAVANNA';drawMap();}
 }
 function animate(now){requestAnimationFrame(animate);const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);renderer.render(scene,camera)}
