@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101c13">
+  <title>Wildhaven — Safari Survival</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="game-shell" aria-label="Wildhaven safari survival game">
+    <canvas id="world" aria-label="3D safari park. Use WASD to move and E to interact."></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">✳</div><div><span class="brand-name">WILDHAVEN</span><span class="brand-sub">SAFARI RESERVE · FIELD LOG 01</span></div></div>
+      <div class="day-card"><span class="sun-icon" id="weather-icon">☀</span><div><b id="day-label">DAY 1</b><span id="time-label">MORNING · 07:00</span></div><div class="day-track"><i id="day-progress"></i></div></div>
+      <button id="help-button" class="icon-button" aria-label="How to play">?</button>
+    </header>
+    <section class="status-panel glass-panel">
+      <div class="panel-kicker">FIELD VITALS <span class="pulse-dot"></span><span class="live">LIVE</span></div>
+      <div class="vital-row"><span class="vital-symbol heart">♥</span><div class="vital-info"><div class="vital-title"><span>Health</span><b id="health-value">100%</b></div><div class="meter"><i id="health-meter" class="health-fill"></i></div></div></div>
+      <div class="vital-row"><span class="vital-symbol hunger">◒</span><div class="vital-info"><div class="vital-title"><span>Hunger</span><b id="hunger-value">100%</b></div><div class="meter"><i id="hunger-meter" class="hunger-fill"></i></div></div></div>
+      <div class="vital-row"><span class="vital-symbol water">◉</span><div class="vital-info"><div class="vital-title"><span>Hydration</span><b id="thirst-value">100%</b></div><div class="meter"><i id="thirst-meter" class="water-fill"></i></div></div></div>
+      <div class="status-note"><span>⌖</span><span id="location-label">OPEN SAVANNA</span></div>
+    </section>
+    <section class="objective-panel glass-panel"><div class="objective-icon">✦</div><div><span class="panel-kicker">YOUR EXPEDITION</span><b id="objective-title">Survive the wild</b><span id="objective-copy">Make it through 3 days in the reserve.</span></div></section>
+    <section class="inventory-panel glass-panel"><div class="panel-kicker">FIELD PACK <span class="pack-capacity" id="pack-capacity">0 / 8</span></div><div class="pack-items"><div class="item"><span class="item-emoji">●</span><span>Berries</span><b id="berry-count">0</b><button id="eat-berries" title="Eat berries" aria-label="Eat berries">F</button></div><div class="item"><span class="item-emoji apple">●</span><span>Apples</span><b id="apple-count">0</b><button id="eat-apples" title="Eat apple" aria-label="Eat apple">G</button></div></div><div class="pack-tip">F / G to eat what you find</div></section>
+    <div class="interact-prompt" id="interact-prompt" aria-live="polite"><span class="keycap">E</span><span id="prompt-copy">Explore the reserve</span></div>
+    <div class="toast" id="toast" aria-live="polite"></div>
+    <aside class="map-panel glass-panel"><div class="map-head"><span class="panel-kicker">RESERVE MAP</span><span class="map-north">N ↑</span></div><canvas id="minimap" width="156" height="156"></canvas><div class="map-legend"><span><i class="legend-dot camp-dot"></i>Camp</span><span><i class="legend-dot pond-dot"></i>Water</span></div></aside>
+    <footer class="bottom-bar"><div class="hint"><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span><span>Move</span><span class="hint-sep"></span><span class="keycap">E</span><span>Interact</span><span class="hint-sep"></span><span class="keycap">SHIFT</span><span>Sprint</span></div><div class="goal-chip"><span class="goal-star">✦</span><span>Survive <b id="nights-left">3</b> more nights</span></div></footer>
+    <div id="touch-controls" aria-label="Touch controls"><div class="touch-pad"><button data-move="forward">▲</button><div><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div></div><div class="touch-actions"><button id="touch-interact">E<br><small>USE</small></button><button id="touch-sprint">↗<br><small>RUN</small></button></div></div>
+    <div class="modal-backdrop" id="help-modal" hidden><div class="help-card"><button id="close-help" class="modal-close" aria-label="Close">×</button><span class="eyebrow">A NOTE FROM THE RANGERS</span><h1>Find your wild.</h1><p>Explore the reserve, forage for food and keep an eye on your field vitals. The sun sets quickly out here—reach any of the five base camps before nightfall to rest safely.</p><div class="help-grid"><div><b>MOVE</b><span>W A S D · or touch pad</span></div><div><b>FORAGE / DRINK</b><span>E near berries, apples or a pond</span></div><div><b>EAT</b><span>F for berries · G for an apple</span></div><div><b>REST</b><span>E at a tent after dusk</span></div></div><div class="help-note">Survive three full days to complete your expedition. Sprinting uses no resources—enjoy the fresh air.</div><button id="resume-button" class="resume-button">BACK TO THE WILD <span>→</span></button></div></div>
+    <div class="end-screen" id="end-screen" hidden><div class="end-card"><span id="end-icon">✦</span><span class="eyebrow" id="end-eyebrow">FIELD REPORT</span><h1 id="end-title">Expedition complete</h1><p id="end-copy">The reserve is yours to remember.</p><button id="restart-button" class="resume-button">EXPLORE AGAIN <span>→</span></button></div></div>
+    <div class="loading-cover" id="loading-cover"><div class="loading-emblem">✳</div><span>WILDHAVEN</span><i></i><small>PREPARING YOUR EXPEDITION</small></div>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
